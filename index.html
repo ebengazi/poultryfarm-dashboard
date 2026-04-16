@@ -82,6 +82,26 @@ table.dt tr.tot td{font-weight:600;background:var(--cream);color:var(--brown)}
 .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
 @media(max-width:900px){.hdr-inner,.tabs,.page{padding-left:16px;padding-right:16px}.g2,.g3,.g4,.g6,.pgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.g2,.g3,.g4,.g6,.pgrid{grid-template-columns:1fr}}
+
+.logout-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(168,59,27,.18);border:1px solid rgba(168,59,27,.35);
+  color:rgba(255,255,255,.7);border-radius:20px;
+  padding:5px 14px;font-size:11px;font-weight:600;letter-spacing:.4px;
+  cursor:pointer;transition:all .18s;text-transform:uppercase;
+  font-family:"Source Sans 3",sans-serif;
+}
+.logout-btn:hover{background:rgba(168,59,27,.4);color:#fff;border-color:rgba(168,59,27,.6)}
+.user-tag{font-size:11px;color:rgba(255,255,255,.35);margin-bottom:5px;text-transform:capitalize}
+
+
+.logout-btn{
+  background:none;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.6);
+  padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;
+  cursor:pointer;letter-spacing:.4px;transition:all .2s;white-space:nowrap;margin-left:12px;
+}
+.logout-btn:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.7)}
+
 </style>
 </head>
 <body>
@@ -94,7 +114,16 @@ table.dt tr.tot td{font-weight:600;background:var(--cream);color:var(--brown)}
       <p>Live data &middot; Google Sheets &middot; Est. 2023</p>
     </div>
     <div class="hdr-right">
-      <div class="live-badge"><span class="dot"></span>LIVE</div>
+      <div class="live-badge"><span class="dot"></span>LIVE
+      <span style="font-size:11px;color:rgba(255,255,255,.4)" id="user-label"></span>
+      <button class="logout-btn" onclick="doLogout()">&#x2192; Log out</button>
+    </div>
+      <div class="upd" id="upd"></div>
+      <div style="margin-top:10px">
+        <div class="user-tag" id="user-tag"></div>
+        <button class="logout-btn" onclick="logout()">&#8594; Sign Out</button>
+      </div>
+    </div>
       <div class="upd" id="upd"></div>
     </div>
   </div>
@@ -109,6 +138,43 @@ table.dt tr.tot td{font-weight:600;background:var(--cream);color:var(--brown)}
   <div id="ct1" style="display:none"></div>
 </div>
 <script>
+
+/* ── AUTH GUARD ── */
+(function(){
+  if(!sessionStorage.getItem('pf_auth')){
+    window.location.href='login.html';
+  }
+})();
+
+/* ── LOGOUT ── */
+function doLogout(){
+  sessionStorage.removeItem('pf_auth');
+  sessionStorage.removeItem('pf_user');
+  window.location.href='login.html';
+}
+
+/* ── SHOW LOGGED-IN USER ── */
+(function(){
+  var u = sessionStorage.getItem('pf_user');
+  if(u){
+    var el = document.getElementById('user-label');
+    if(el) el.textContent = u.charAt(0).toUpperCase()+u.slice(1);
+  }
+})();
+/* ── AUTH GUARD ── */
+if (!sessionStorage.getItem('pf_auth')) {
+  window.location.replace('login.html');
+}
+var PF_USER = sessionStorage.getItem('pf_user') || 'user';
+
+function logout() {
+  sessionStorage.removeItem('pf_auth');
+  sessionStorage.removeItem('pf_user');
+  window.location.replace('login.html');
+}
+/* ── END AUTH GUARD ── */
+
+document.getElementById('user-tag').textContent = 'Signed in as ' + PF_USER;
 
 var SID='1GT3Z52cinryzSiSxROMjthE6X0gou6j_2mv-b3xZXXs';
 var AK='AIzaSyBNnE0vlM_9I0C-WDB47j9GnMTJxHpkcPE';
